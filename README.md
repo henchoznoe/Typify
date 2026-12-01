@@ -72,7 +72,7 @@ Set `heia: true` to keep the HEIA-FR layout and pass `logo` or `cover-image` for
 - **Releases.** Pushing a `v*` tag also publishes the PDFs under **Releases**. GitLab stores the files in the project's Generic Package Registry and links them to the release. Keep that registry enabled. For a private project, sign in with an account that has access.
 
 ```sh
-git tag v1.0.0
+git tag -a v1.0.0 -m "Release v1.0.0"
 git push origin v1.0.0
 ```
 

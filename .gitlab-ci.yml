@@ -32,11 +32,4 @@ publish-pdfs:
   variables:
     GLAB_ENABLE_CI_AUTOLOGIN: "true"
   script:
-    - >-
-      glab release create "$CI_COMMIT_TAG" output/*.pdf
-      --repo "$CI_PROJECT_URL"
-      --ref "$CI_COMMIT_SHA"
-      --name "$CI_PROJECT_TITLE $CI_COMMIT_TAG"
-      --notes "PDFs built by the pipeline for tag $CI_COMMIT_TAG."
-      --use-package-registry
-      --package-name typify-pdfs
+    - sh scripts/publish-gitlab.sh
