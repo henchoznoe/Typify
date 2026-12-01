@@ -7,14 +7,12 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-// Theme Colors
-#let COLOR_PRIMARY = rgb("#007CB7")
-#let COLOR_ACCENT = rgb("#AFA8A1")
-#let COLOR_ACCENT_BORDER = rgb("#83776B")
-
-// Theme Assets
-#let LOGO_PATH = "assets/heia-logo.png"
-#let COVER_IMAGE_PATH = "assets/cover.png"
-
-// Theme Name
-#let THEME_NAME = "HEIA-FR"
+#let theme = (
+  primary: rgb("#007CB7"),
+  link: rgb("#005781"),
+  accent: rgb("#EEE9E5"),
+  muted: rgb("#615953"),
+  border: rgb("#C5BAB0"),
+  code-background: rgb("#F4F6FA"),
+  code-header: rgb("#E6EBF5"),
+)

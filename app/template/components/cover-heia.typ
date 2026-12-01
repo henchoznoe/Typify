@@ -7,79 +7,37 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-#import "../config.typ": *
-
-// Cover page rendering (HEIA theme)
-#let cover-page-heia(title, authors, formatted-date, subtitle: none, classe: none, theme) = {
+#let cover-page-heia(title, authors, date, theme, subtitle: none, class: none, logo: none, cover-image: none) = {
   set page(header: none, footer: none)
 
-  // Header image (respects margins)
-  if theme.cover-image != none {
-    align(center)[
-      #image(theme.cover-image, width: 100%)
-    ]
+  if logo == none {
+    text(size: 14pt, weight: "bold", fill: theme.primary)[HEIA-FR]
+  } else {
+    image(logo, height: 13mm)
+  }
+  if cover-image != none {
+    v(8mm)
+    image(cover-image, width: 100%, height: 50mm, fit: "cover")
   }
 
-  v(1.5cm)
-
-  // Title
-  align(center)[
-    #text(size: 20pt, weight: "bold", fill: theme.primary)[
-      #title
-    ]
-  ]
-
-  v(0.8cm)
-
-  // Horizontal divider
-  align(center)[
-    #line(length: 100%, stroke: 2pt + gray)
-  ]
-
-  v(0.8cm)
-
-  // Subtitle (if provided)
+  v(32mm)
+  text(size: 28pt, weight: "bold", fill: theme.primary, title)
   if subtitle != none {
-    align(center)[
-      #text(size: 18pt, weight: "regular", fill: theme.primary)[
-        #subtitle
-      ]
-    ]
-    v(1cm)
+    v(3mm)
+    text(size: 16pt, fill: theme.muted, subtitle)
   }
 
-  v(1fr)
-
-  // Information rectangle
-  rect(
+  v(16mm)
+  block(
     width: 100%,
-    height: if subtitle != none { 7cm } else { 9cm },
     fill: theme.accent,
-    stroke: 2pt + theme.accent-border,
-    inset: 1.5cm,
+    stroke: (left: 2pt + theme.primary),
+    inset: 12pt,
     {
-      set text(fill: black, size: 12pt)
-      set align(left + horizon)
-
-      // Class field
-      if classe != none {
-        text(weight: "bold")[Classe : ]
-        text[#classe]
-        v(1em)
-      }
-
-      // Authors field
-      if authors.len() > 0 {
-        text(weight: "bold")[Auteur#if authors.len() > 1 [s] : ]
-        text[#authors.join(", ")]
-        v(1em)
-      }
-
-      // Date field
-      text(weight: "bold")[Date : ]
-      text[#formatted-date]
+      if class != none { par(class) }
+      if authors.len() > 0 { par(authors.join(", ")) }
+      par(date)
     },
   )
-
   pagebreak()
 }

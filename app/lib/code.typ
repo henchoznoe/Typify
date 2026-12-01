@@ -7,68 +7,58 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-// --- Constants ---
-#let FRAME_COLOR = rgb("#f4f6fa")
-#let BORDER_COLOR = rgb("#dbe2ef")
-#let HEADER_COLOR = rgb("#e6ebf5")
-#let TEXT_COLOR = rgb("#2c3e50")
-#let CORNER_RADIUS = 4pt
+#import "../template/config.typ": font-code
+#import "../template/themes/default.typ" as default-theme
 
-// --- Code Frame Function ---
-
-#let code-frame(
-  code,
-  title: none,
-  lang: none,
-  numbers: false,
-) = {
-  let content = if type(code) == str {
-    raw(code, lang: lang, block: true)
-  } else {
-    code
-  }
-
-  block(
-    fill: FRAME_COLOR,
-    stroke: 0.5pt + BORDER_COLOR,
-    radius: CORNER_RADIUS,
-    clip: true,
+#let code-style(theme, body) = {
+  show raw.where(block: true): set text(font: font-code, size: 9pt)
+  show raw.where(block: true): set block(
     width: 100%,
-    {
-      if title != none {
-        block(
-          fill: HEADER_COLOR,
-          width: 100%,
-          inset: (x: 10pt, y: 6pt),
-          below: 0pt,
-          text(size: 8pt, weight: "bold", fill: TEXT_COLOR)[#title],
-        )
-        line(length: 100%, stroke: 0.5pt + BORDER_COLOR)
-      }
-
-      let code-styled = if numbers {
-        set raw(align: start, block: true)
-        show raw.line: it => {
-          text(fill: rgb("#95a5a6"), size: 8pt)[#it.number]
-          h(1em)
-          it.body
-        }
-        content
-      } else {
-        content
-      }
-
-      pad(
-        left: 10pt,
-        right: 10pt,
-        bottom: 10pt,
-        top: if title != none { 0pt } else { 10pt },
-        {
-          show raw: set text(size: 7.5pt)
-          show raw: set block(fill: none, stroke: none, inset: 0pt, radius: 0pt)
-          code-styled
-        },
-      )
-    },
+    fill: theme.code-background,
+    stroke: 0.5pt + theme.border,
+    radius: 4pt,
+    inset: (x: 10pt, y: 8pt),
+    breakable: true,
   )
+  body
+}
+
+#let code-panel(content, title, theme) = {
+  if title != none {
+    block(
+      width: 100%,
+      fill: theme.code-header,
+      stroke: 0.5pt + theme.border,
+      radius: (top: 4pt),
+      inset: (x: 10pt, y: 6pt),
+      sticky: true,
+      below: 0pt,
+      text(size: 9pt, weight: "bold", fill: theme.primary, title),
+    )
+  }
+  block(
+    width: 100%,
+    fill: theme.code-background,
+    stroke: 0.5pt + theme.border,
+    radius: if title == none { 4pt } else { (bottom: 4pt) },
+    inset: (x: 10pt, y: 8pt),
+    breakable: true,
+    content,
+  )
+}
+
+#let code-frame(code, title: none, lang: none, numbers: false, theme: default-theme.theme) = {
+  let content = if type(code) == str { raw(code, lang: lang, block: true) } else { code }
+  show raw: set text(font: font-code, size: 9pt)
+  show raw.where(block: true): set block(fill: none, stroke: none, inset: 0pt, radius: 0pt)
+
+  if numbers {
+    show raw.line: line => {
+      box(width: 2.6em, text(fill: theme.muted, size: 8pt, str(line.number)))
+      line.body
+    }
+    code-panel(content, title, theme)
+  } else {
+    code-panel(content, title, theme)
+  }
 }

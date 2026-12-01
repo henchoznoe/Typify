@@ -7,10 +7,9 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-// Generate bibliography section
 #let generate-bibliography(file) = {
-  pagebreak()
-  heading(level: 1, numbering: "1.", outlined: true)[Bibliographie]
-  // Resolve path from components/ directory to document root
-  std.bibliography("../../" + file, style: "ieee", title: none)
+  // Legacy string paths are relative to app/
+  let source = if type(file) == str { path("../../" + file) } else { file }
+  pagebreak(weak: true)
+  std.bibliography(source, style: "ieee")
 }

@@ -1,59 +1,42 @@
-stages:
-  - build
-  - release
-
-# Configuration par défaut pour tous les jobs
-default:
-  image: alpine:latest
-  before_script:
-    # Installation des dépendances (curl pour télécharger, tar pour extraire)
-    - apk add --no-cache curl tar xz
-    # Installation manuelle de Typst (équivalent de setup-typst)
-    - curl -L -o typst.tar.xz https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz
-    - tar -xf typst.tar.xz
-    - mv typst-x86_64-unknown-linux-musl/typst /usr/bin/typst
-    - chmod +x /usr/bin/typst
-
-# Job de compilation
-build-docs:
-  stage: build
-  script:
-    - mkdir -p output
-    - |
-      # Boucle sur les fichiers .typ dans app/
-      for file in app/*.typ; do
-        if [ -f "$file" ]; then
-          filename=$(basename "$file" .typ)
-          echo "Building $filename..."
-          # Compilation avec le chemin des polices
-          typst compile --font-path app/fonts "$file" "output/${filename}.pdf"
-        fi
-      done
-    - ls -lh output/
-  
-  # Définition des règles (quand lancer ce job)
+workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG =~ /^v/
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_TAG =~ /^v.*/
-  
-  # Gestion des artefacts (les PDFs générés)
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [build, release]
+
+build:
+  stage: build
+  image:
+    name: ghcr.io/typst/typst:0.15.1
+    entrypoint: [""]
+  script:
+    - sh scripts/build.sh
   artifacts:
-    name: "typify-docs-$CI_COMMIT_SHA"
-    paths:
-      - output/*.pdf
+    name: typify-pdfs
+    paths: [output/*.pdf]
     expire_in: 30 days
 
-# Job de Release (uniquement pour les tags)
-create-release:
+publish-pdfs:
   stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
-  # On écrase le before_script par défaut car cette image n'a pas besoin de Typst
-  before_script: [] 
+  image:
+    name: registry.gitlab.com/gitlab-org/cli:v1.131.0
+    entrypoint: [""]
+  needs:
+    - job: build
+      artifacts: true
+  resource_group: release-$CI_COMMIT_TAG
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v.*/
+    - if: $CI_COMMIT_TAG =~ /^v/
+  variables:
+    GLAB_ENABLE_CI_AUTOLOGIN: "true"
   script:
-    - echo "Création de la release pour le tag $CI_COMMIT_TAG"
-  release:
-    tag_name: '$CI_COMMIT_TAG'
-    description: 'Release créée automatiquement via GitLab CI'
+    - >-
+      glab release create "$CI_COMMIT_TAG" output/*.pdf
+      --repo "$CI_PROJECT_URL"
+      --ref "$CI_COMMIT_SHA"
+      --name "$CI_PROJECT_TITLE $CI_COMMIT_TAG"
+      --notes "PDFs built by the pipeline for tag $CI_COMMIT_TAG."
+      --use-package-registry
+      --package-name typify-pdfs

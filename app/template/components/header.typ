@@ -7,39 +7,15 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-#import "../config.typ": *
-
-// Header content
-#let header-content(title, subtitle, formatted-date, logo: none) = {
-  if logo != none {
-    // HEIA layout: logo + title/subtitle
-    grid(
-      columns: (auto, 1fr),
-      column-gutter: 1em,
-      align: (left + bottom, right + bottom),
-      image(logo, height: 1cm),
-      {
-        text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[#title]
-        if subtitle != none {
-          linebreak()
-          text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[#subtitle]
-        }
-      },
-    )
-  } else {
-    // Default layout: title/subtitle on left, date on right
-    grid(
-      columns: (1fr, auto),
-      column-gutter: 2em,
-      align: (left + bottom, right + bottom),
-      {
-        text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[#title]
-      },
-      if subtitle != none {
-        text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[#subtitle]
-      },
-    )
-  }
-  v(0.5em)
-  line(length: 100%, stroke: 2pt + COLOR_GRAY)
+#let header-content(title, date, theme, logo: none) = {
+  set text(size: 8.5pt, fill: theme.muted)
+  grid(
+    columns: (1fr, auto),
+    column-gutter: 12pt,
+    align: (left + horizon, right + horizon),
+    if logo == none { title } else { image(logo, height: 8mm) },
+    if logo == none { date } else { title },
+  )
+  v(4pt)
+  line(length: 100%, stroke: 0.5pt + theme.border)
 }

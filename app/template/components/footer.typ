@@ -7,30 +7,15 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-#import "../config.typ": *
-
-// Footer content
-#let footer-content(authors, formatted-date) = {
-  line(length: 100%, stroke: 2pt + COLOR_GRAY)
-  v(1.5em)
+#let footer-content(authors, theme) = {
+  line(length: 100%, stroke: 0.5pt + theme.border)
+  v(4pt)
+  set text(size: 8.5pt, fill: theme.muted)
   grid(
-    columns: (1fr, auto, 1fr),
-    align: (left, center, right),
-    // Authors on left
-    text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[
-      #if authors.len() > 0 { authors.join(", ") }
-    ],
-    // Page numbers in center
-    text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[
-      #context {
-        let current = counter(page).display("1")
-        let total = counter(page).final().first()
-        [#current / #total]
-      }
-    ],
-    // Date on right
-    text(size: 10pt, weight: "bold", style: "italic", fill: COLOR_GRAY, font: FONT_MAIN)[
-      #formatted-date
-    ],
+    columns: (1fr, auto),
+    column-gutter: 12pt,
+    align: (left, right),
+    authors.join(", "),
+    context counter(page).display("1 / 1", both: true),
   )
 }
