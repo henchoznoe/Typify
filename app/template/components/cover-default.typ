@@ -7,50 +7,28 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-#import "../config.typ": *
-
-// Cover page rendering (Default theme - minimal & elegant)
-#let cover-page-default(title, authors, formatted-date, subtitle: none, classe: none, theme) = {
+#let cover-page-default(title, authors, date, theme, subtitle: none, class: none, logo: none, cover-image: none) = {
   set page(header: none, footer: none)
-  set align(center)
 
-  v(6cm)
+  if logo != none { image(logo, height: 13mm) }
+  if cover-image != none { image(cover-image, width: 100%, height: 50mm, fit: "cover") }
 
-  // Title - Large and bold
-  text(size: 36pt, weight: "bold", fill: theme.primary)[
-    #title
-  ]
-
-  // Subtitle - Lighter and smaller
+  v(44mm)
+  line(length: 30mm, stroke: 2pt + theme.link)
+  v(12mm)
+  text(size: 32pt, weight: "bold", fill: theme.primary, title)
   if subtitle != none {
-    v(1.2em)
-    text(size: 22pt, weight: "light", fill: theme.primary.lighten(15%))[
-      #subtitle
-    ]
+    v(2mm)
+    text(size: 16pt, fill: theme.muted, subtitle)
   }
 
-  v(5cm)
-
-  // Class info
-  if classe != none {
-    text(size: 13pt, fill: gray)[
-      #classe
-    ]
-    v(2em)
+  v(18mm)
+  if authors.len() > 0 { text(weight: "bold", authors.join(" · ")) }
+  if class != none {
+    v(2mm)
+    text(fill: theme.muted, class)
   }
-
-  // Authors - Simple and clean
-  if authors.len() > 0 {
-    text(size: 13pt)[
-      #authors.join(" • ")
-    ]
-    v(1.5em)
-  }
-
-  // Date
-  text(size: 12pt, fill: gray.darken(10%))[
-    #formatted-date
-  ]
-
+  v(2mm)
+  text(fill: theme.muted, date)
   pagebreak()
 }

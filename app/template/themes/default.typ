@@ -7,14 +7,12 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-// Theme Colors
-#let COLOR_PRIMARY = rgb("#2C3E50")      // Bleu-gris foncé professionnel
-#let COLOR_ACCENT = rgb("#ECF0F1")       // Gris clair pour fond
-#let COLOR_ACCENT_BORDER = rgb("#34495E") // Bordure assortie
-
-// Theme Assets
-#let LOGO_PATH = none  // Pas de logo par défaut
-#let COVER_IMAGE_PATH = none  // Pas d'image de couverture par défaut
-
-// Theme Name
-#let THEME_NAME = "Default"
+#let theme = (
+  primary: rgb("#203B4D"),
+  link: rgb("#15597F"),
+  accent: rgb("#EDF4F8"),
+  muted: rgb("#526773"),
+  border: rgb("#CBD8DF"),
+  code-background: rgb("#F2F6F9"),
+  code-header: rgb("#E3EDF3"),
+)

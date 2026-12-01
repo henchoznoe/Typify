@@ -11,7 +11,7 @@ Thumbs.db
 
 # Typst Build Outputs
 *.pdf
-!app/assets/*.pdf  # Garder les assets PDF s'il y en a
+!app/assets/*.pdf
 
 # Build Directories
 output/

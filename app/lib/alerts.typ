@@ -8,10 +8,10 @@
 // -------------------------------------------------------------------------
 
 // --- Constants ---
-#let COLOR_INFO = rgb("#005eb8")
-#let COLOR_WARNING = rgb("#e67e22")
-#let COLOR_ERROR = rgb("#c0392b")
-#let COLOR_SUCCESS = rgb("#27ae60")
+#let COLOR_INFO = rgb("#15597F")
+#let COLOR_WARNING = rgb("#8A460D")
+#let COLOR_ERROR = rgb("#98342D")
+#let COLOR_SUCCESS = rgb("#21634B")
 
 #let DEFAULT_RADIUS = 4pt
 #let DEFAULT_INSET = 12pt

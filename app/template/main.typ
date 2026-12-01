@@ -7,7 +7,10 @@
 // Copyright: (c) 2025 Noé Henchoz & Yoan Gilliand
 // -------------------------------------------------------------------------
 
-#import "config.typ": *
+#import "config.typ": font-code, font-main
+#import "themes/default.typ" as default-theme
+#import "themes/heia.typ" as heia-theme
+#import "../lib/code.typ": code-style
 #import "components/header.typ": header-content
 #import "components/footer.typ": footer-content
 #import "components/cover-heia.typ": cover-page-heia
@@ -15,155 +18,88 @@
 #import "components/outlines.typ": table-of-contents, table-of-figures
 #import "components/bibliography.typ": generate-bibliography
 
-// --- Main Project Function ---
 #let project(
-  title: DEFAULT_TITLE,
-  authors: "",
-  date: DEFAULT_DATE,
-  date-format: DEFAULT_DATE_FORMAT,
-  header: false,
+  title: "Typify Document",
+  authors: (),
+  date: datetime.today(),
+  date-format: "[day].[month].[year]",
+  header: true,
+  footer: true,
   toc: false,
   tof: false,
   cover: false,
-  heia: true, // HEIA theme by default
+  heia: false,
   subtitle: none,
+  class: none,
   classe: none,
+  bibliography: false,
+  bibliography-file: "bibliography.bib",
+  lang: "en",
+  logo: none,
+  cover-image: none,
   body,
-  footer: true,
-  bibliography: false, // Generate bibliography
-  bibliography-file: "bibliography.bib", // Bibliography file path (relative to document)
 ) = {
-  // Load theme colors based on heia parameter
-  let theme = if heia {
-    // HEIA theme: override with HEIA colors
-    (
-      primary: COLOR_HEIA_PRIMARY,
-      accent: COLOR_HEIA_ACCENT,
-      accent-border: COLOR_HEIA_ACCENT_BORDER,
-      logo: "../../assets/heia-logo.png",
-      cover-image: "../../assets/cover.png",
-    )
+  let theme = if heia { heia-theme.theme } else { default-theme.theme }
+  let author-list = if type(authors) == str {
+    if authors == "" { () } else { (authors,) }
   } else {
-    // Default theme: use config colors
-    (
-      primary: COLOR_PRIMARY,
-      accent: COLOR_ACCENT,
-      accent-border: COLOR_ACCENT_BORDER,
-      logo: none,
-      cover-image: none,
-    )
+    authors
   }
+  let formatted-date = if type(date) == datetime { date.display(date-format) } else { date }
 
-  // Process date
-  let formatted-date = if type(date) == datetime {
-    date.display(date-format)
-  } else {
-    date
-  }
+  set document(author: author-list, title: title)
+  set text(font: font-main, lang: lang, size: 10.8pt)
+  set par(leading: 0.65em, spacing: 0.85em)
 
-  // Document metadata
-  set document(author: authors, title: title)
-
-  // Page Setup
   set page(
-    paper: PAGE_FORMAT,
-    margin: (
-      top: PAGE_MARGIN_TOP,
-      bottom: PAGE_MARGIN_BOTTOM,
-      left: PAGE_MARGIN_LEFT,
-      right: PAGE_MARGIN_RIGHT,
-    ),
-    header: context {
-      if counter(page).get().first() > 1 {
-        header-content(title, subtitle, formatted-date, logo: theme.logo)
-      }
+    paper: "a4",
+    margin: (top: 28mm, bottom: 26mm, x: 24mm),
+    header: if header {
+      header-content(title, formatted-date, theme, logo: logo)
     },
-    footer: context {
-      if counter(page).get().first() > 1 {
-        footer-content(authors, formatted-date)
-      }
+    footer: if footer {
+      footer-content(author-list, theme)
     },
   )
 
-  // Text & Typography
-  set text(font: FONT_MAIN, lang: TEXT_LANG, size: TEXT_SIZE)
-
-  // Link styling
-  show link: set text(fill: COLOR_LINK)
+  show link: set text(fill: theme.link)
   show link: underline
+  show raw: set text(font: font-code)
+  show: if heia { content => content } else { code-style.with(theme) }
 
-  // Code Block Styling
-  show raw: set text(font: FONT_CODE)
+  set heading(numbering: "1.1")
+  show heading: set text(fill: theme.primary)
+  show heading.where(level: 1): set text(size: 17pt, weight: "bold")
+  show heading.where(level: 2): set text(size: 13pt, weight: "bold")
+  show heading.where(level: 3): set text(size: 11pt, weight: "bold")
 
-  // Paragraph settings
-  set par(justify: true, leading: TEXT_LEADING, spacing: PAR_SPACING)
-  set text(hyphenate: false) // Pas de césure automatique
-
-  // Heading Styling (use theme colors)
-  set heading(numbering: "1.1.")
-  show heading.where(level: 1): it => {
-    set text(size: 18pt, weight: "bold", fill: theme.primary, font: FONT_MAIN)
-    block(above: 1.5em, below: 1em, it)
-  }
-  show heading.where(level: 2): it => {
-    set text(size: 16pt, weight: "bold", fill: theme.primary, font: FONT_MAIN)
-    block(above: 1.5em, below: 1em, it)
-  }
-  show heading.where(level: 3): it => {
-    set text(size: 14pt, weight: "bold", fill: theme.primary, font: FONT_MAIN)
-    block(above: 1.5em, below: 1em, it)
-  }
-  show heading.where(level: 4): it => {
-    set text(size: 14pt, weight: "bold", fill: theme.primary, font: FONT_MAIN)
-    block(above: 1.5em, below: 1em)[
-      #it.body
-    ]
-  }
-
-  // Table Styling
-  set table(
-    stroke: 1pt + rgb("c9c9c9"),
-    inset: 0.8em,
-    fill: (x, y) => if y == 0 { theme.primary } else { none },
-  )
-  set table.cell(breakable: false)
+  set table(stroke: 0.5pt + theme.border, inset: (x: 9pt, y: 7pt))
   show table.cell: it => {
     if it.y == 0 {
-      set text(white, weight: "bold")
-      strong(it)
+      set table.cell(fill: theme.accent)
+      set text(fill: theme.primary, weight: "bold")
+      it
     } else {
-      set text(black)
       it
     }
   }
 
-  // Figure Styling
-  show figure: set figure(supplement: [Figure])
-
-  // Cover page
   if cover {
-    if heia {
-      cover-page-heia(title, authors, formatted-date, subtitle: subtitle, classe: classe, theme)
-    } else {
-      cover-page-default(title, authors, formatted-date, subtitle: subtitle, classe: classe, theme)
-    }
+    let render-cover = if heia { cover-page-heia } else { cover-page-default }
+    render-cover(
+      title, author-list, formatted-date, theme,
+      subtitle: subtitle,
+      class: if class == none { classe } else { class },
+      logo: logo,
+      cover-image: cover-image,
+    )
   }
 
-  // Table of Contents
-  if toc {
-    table-of-contents()
+  if toc or tof {
+    if toc { table-of-contents() }
+    if tof { table-of-figures(lang) }
+    pagebreak(weak: true)
   }
-
-  // Body Content
   body
-
-  // Bibliography
-  if bibliography {
-    generate-bibliography(bibliography-file)
-  }
-
-  // Table of Figures
-  if tof {
-    table-of-figures()
-  }
+  if bibliography { generate-bibliography(bibliography-file) }
 }
