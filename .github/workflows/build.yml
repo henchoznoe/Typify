@@ -23,7 +23,7 @@ jobs:
         shell: sh
         run: printf 'version=%s\n' "$(cat .typst-version)" >> "$GITHUB_OUTPUT"
 
-      - uses: typst-community/setup-typst@v5.3.2
+      - uses: typst-community/setup-typst@v5.3.3
         with:
           typst-version: ${{ steps.typst.outputs.version }}
 
